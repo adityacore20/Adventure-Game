@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Image;
+import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 
 import javax.imageio.ImageIO;
@@ -21,6 +22,8 @@ public class Player extends Entity {
   KeyHandler keyH;
   public final int screenX;
   public final int screenY;
+  public int hashKey=0;
+
 
   public Player (GamePanel gp, KeyHandler keyH){
     this.gp=gp;
@@ -28,9 +31,12 @@ public class Player extends Entity {
     setDefaultValues();
     screenX=gp.screenWidth/2-(gp.tileSize/2);
     screenY=gp.screenHeight/2-(gp.tileSize/2);
-    solidArea=new Reactangle();
+    solidArea=new Rectangle(screenX, screenY, gp.tileSize, gp.tileSize);
     solidArea.x=8;
+    
     solidArea.y=16;
+    solidAreaDefaultX=solidArea.x;
+    solidAreaDefaultY=solidArea.y;
     solidArea.width=32;
     solidArea.height=32;
 
@@ -85,8 +91,17 @@ public class Player extends Entity {
             direction="right";
             
         }
+
         collisionOn=false;
         gp.cChecker.checkTile(this);
+        int objIndex=gp.cChecker.checkObject(this,true);
+
+        pickUpObject(objIndex);
+
+
+
+
+        
         if(collisionOn == false){
 
             switch (direction) {
@@ -110,6 +125,53 @@ public class Player extends Entity {
        }
     }
      
+}
+
+
+public void pickUpObject(int i){
+    if(i!=999 && gp.obj[i]!=null){
+       String objectName=gp.obj[i].name;
+       switch(objectName){
+        case "Key":
+            gp.playSE(1);
+             hashKey++;
+             gp.obj[i]=null;
+             gp.ui.showMessage("You got a Key!");
+             break;
+        case "Door":
+             if(hashKey>0){
+                gp.playSE(3);
+                gp.obj[i]=null;
+                hashKey--;
+                gp.ui.showMessage("You opened the door!");
+
+             } 
+             else{
+                gp.ui.showMessage("You need a key to open!");
+             } 
+             System.out.println("key:"+hashKey);
+
+             break;
+             
+         case "Boots":
+               gp.playSE(2);
+               speed+=2;
+               gp.obj[i]=null;
+               gp.ui.showMessage("Speed Up!");
+              break;  
+             
+         case "Chest":
+              gp.ui.gameFinished=true;
+              gp.stopMusic();
+              gp.playSE(4);
+              
+              break;    
+             
+       }
+    }
+
+
+
 }
 public void draw(Graphics2D g2){
    // g2.setColor(Color.white);

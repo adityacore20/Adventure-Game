@@ -8,6 +8,7 @@ import java.awt.RenderingHints.Key;
 
 import javax.swing.JPanel;
 
+import Objects.SuperObject;
 import entity.Player;
 import tile.TileManager;
 
@@ -29,10 +30,15 @@ public class GamePanel extends JPanel implements Runnable {
     TileManager tileM = new TileManager(this);
 
     KeyHandler keyHandler = new KeyHandler();
-    Thread gameThread;
+    Sound music = new Sound(); 
+    Sound se = new Sound();
     public CollisionChecker cChecker = new CollisionChecker(this);
+    public AssetSetter aSetter = new AssetSetter(this);
+    public UI ui = new UI(this);
+    Thread gameThread;
 
     public Player player =new Player(this,keyHandler);
+    public SuperObject obj[] = new SuperObject[10];
 
     int playerX = 100;
     int playerY = 100;
@@ -45,6 +51,10 @@ public class GamePanel extends JPanel implements Runnable {
         this.addKeyListener(keyHandler);
         this.setFocusable(true);
         
+    }
+    public void setupGame(){
+        aSetter.setObject();
+        playMusic(0);
     }
 
 
@@ -93,11 +103,31 @@ public class GamePanel extends JPanel implements Runnable {
     public void paintComponent(Graphics g){
         super.paintComponent(g);
         Graphics2D g2 = (Graphics2D)g;
+
         tileM.draw(g2);
+        for(int i=0;i<obj.length;i++){
+            if(obj[i]!=null){
+                obj[i].draw(g2,this);
+            }
+        }
         player.draw(g2);
+        ui.draw(g2);
         g2.dispose();
 
 
+    }
+    public void playMusic(int i){
+        music.setFile(i);
+        music.play();
+        music.loop();
+    }
+    public void stopMusic(){
+        music.stop();
+    }
+    public void playSE(int i){
+
+        se.setFile(i);
+        se.play();
     }
 
 }
